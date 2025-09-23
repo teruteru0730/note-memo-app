@@ -1,0 +1,36 @@
+.main-main {
+  padding: 0;
+  margin: 0;
+ width: 100%;
+}
+
+
+
+.main-start {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  
+}
+
+
+
+.main-main input,
+.main-main textarea {
+  display: block;
+  width: 50%;
+  max-width: none;
+  padding: 10px 12px;
+  border: 1px solid #110f0f;
+  border-radius: 6px;
+  font-size: 16px;
+  resize: none;
+}
+
+
+.main-title {
+  padding-bottom: 50px;
+}
+
+
+

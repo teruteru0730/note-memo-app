@@ -1,0 +1,76 @@
+.side-main {
+  
+  width: 30%;
+  height: 100vh;
+  display: flex;          
+  flex-direction: column;
+  border-right: 1px solid #2c0c0c;
+}
+
+.side-top{
+  display: flex;
+  justify-content: space-between;
+
+}
+
+.side-top h1{
+  font-size: 30px;
+  margin: 0;
+  padding: 10px;
+}
+
+button{
+  color: #3c5ea6;
+  border: none;
+  background: none;
+  margin: 0 5px;
+  padding: 0 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.side-tabs {
+  border-top: 1px solid #222;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  
+}
+
+.side-tab {
+  border-top: solid 1px #222;
+  border-bottom: solid 1px #222;
+}
+
+.side-tab small {
+  color: #9b9a9a;
+}
+
+
+.side-tab-content {
+  display: flex;
+  justify-content: space-between;
+}
+
+
+
+
+
+.side-tab:hover{
+  background-color: #ddd;
+}
+
+
+.side-tab.active{
+  background-color: #ddd;
+}
+
+button:hover{
+  color: rgba(0, 180, 245, 0.833);
+}
+
+button:active{
+  color: rgba(0, 180, 245, 0.833);
+}
+
+
