@@ -1,57 +1,84 @@
 import { useEffect, useState } from 'react'
-import { nanoid } from 'nanoid'
 import './App.css'
 import Main from './compornent/Main'
 import Side from './compornent/Side'
 
+import { db } from "./firebase";
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  updateDoc,
+} from "firebase/firestore"
 
-//これからやる事、選択したノートを編集可能にする
+
+
 
 function App() {
-  const [notes,setNotes] = useState(JSON.parse(localStorage.getItem("note"))  || []);//ノートの配列
-  const [activeId,setActiveId] = useState(false);//編集中のノートid
+  const [notes,setNotes] = useState([]);//ノートの配列
+  const [activeId,setActiveId] = useState(null);//編集中のノートid
 
  
   useEffect(() => {
-    localStorage.setItem("note",JSON.stringify(notes));
-  },[notes]);
+    // localStorage.setItem("note",JSON.stringify(notes));
+    const q = query(collection(db,"notes"),orderBy("updatedAt","desc"));//db内のnotesを取得し、createdArを基準に並び替える関数。
+    const unsub = onSnapshot(q,(snap) => {//snapはdbのオブジェクトの中身。onsnapshotはあるクエリを監視してデータが追加、削除、更新のたびにコールバックが走る。
+    // 要は変化が起これば関数を実行。
+      const data = snap.docs.map((d) => ({//db内のdocs(配列)要素を取り出している。notesのオブジェクトとほぼ同じ。
+        //firebaseのデータをreact内で処理しやすいオブジェクトに変換している。
+        id: d.id,
+        ...d.data(),//関数のdataとは別者でfirestoreのメソッド
+        //data: d.data()とすると一段階深くなるのでスプレッド構文しよう
+      }));
+      setNotes(data);
+
+      // if(!activeId && data.length > 0 ){
+      //   setActiveId(data[0].id);
+      // }
+    });
+    return () => unsub();
+  },[db]);
 
   
   
-  const hanldleCreateNote = () => { //ノートの作成ロジック
-    const newnote = {
-      id: nanoid(),
+  const hanldleCreateNote = async () => { //ノートの作成ロジック
+    const docRef = await addDoc(collection(db,"notes"),{
+
       title: "新しいノート",
-      content: "コンテンツ",
-      date: Date.now(),
-    };
-
-    
-    
-    setNotes([newnote,...notes]);
-    setActiveId(newnote.id);
+      content: "",
+      updatedAt: serverTimestamp(),
+    });
+    setActiveId(docRef.id);
   }
 
   const activeNote = notes.find((note) => (note.id === activeId));//編集中のノート
   
-  const onDeletedNote = (deleatedId) => {
-    const noteArrey = notes.filter((note) => {
-    return  note.id !== deleatedId;
-    })
-    setNotes(noteArrey);
+  const onDeletedNote = async (deleatedId) => {
+   
+
+    try {
+      await deleteDoc(doc(db,"notes",deleatedId));
+      console.log("削除完了");
+    } catch(err){
+      console.log("削除エラー ：",err);
+      alert("削除に失敗しました。")
+    }
     
   }
  
 
 
- const onUpdatedNote = (updateNote) => {
-    const noteArrey = notes.map((note) =>{
-      if(note.id === updateNote.id)
-        return updateNote;
-      else return note;
+ const onUpdatedNote = async (updateNote) => {
+    await updateDoc(doc(db,"notes",updateNote.id),{
+      title: updateNote.title,
+      content: updateNote.content,
+      updatedAt: serverTimestamp(),
     })
-    
-    setNotes(noteArrey);
  }
 
 

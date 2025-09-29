@@ -17,10 +17,7 @@ function Side({notes,hanldleCreateNote,setActiveId,activeId,onDeletedNote}){
               <h2>{note.title}</h2>
               <button onClick={() => onDeletedNote(note.id) }>削除</button>
             </div>  
-            <small>{new Date(note.date).toLocaleDateString("ja-JP",{
-              hour:"2-digit",
-              minute:"2-digit",
-            })}</small>
+            <small>更新日: {note.updatedAt ? note.updatedAt.toDate().toLocaleString("ja-JP") : "未設定"}</small>
           </div>
         ))
        }   
