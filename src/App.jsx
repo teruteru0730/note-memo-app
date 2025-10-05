@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import Main from './compornent/Main'
 import Side from './compornent/Side'
+import {auth} from "./firebase";
+import { onAuthStateChanged } from 'firebase/auth';
 
 import { db } from "./firebase";
 import {
@@ -22,9 +24,17 @@ import {
 function App() {
   const [notes,setNotes] = useState([]);//ノートの配列
   const [activeId,setActiveId] = useState(null);//編集中のノートid
-
- 
+  const [authed,setAuthed] = useState(false);//ログインの否
+  
   useEffect(() => {
+    const stop = onAuthStateChanged(auth,() => setAuthed(true));
+    return () => stop();
+  },[]);
+ 
+ 
+
+  useEffect(() => {
+    if(!authed) return;
     // localStorage.setItem("note",JSON.stringify(notes));
     const q = query(collection(db,"notes"),orderBy("updatedAt","desc"));//db内のnotesを取得し、createdArを基準に並び替える関数。
     const unsub = onSnapshot(q,(snap) => {//snapはdbのオブジェクトの中身。onsnapshotはあるクエリを監視してデータが追加、削除、更新のたびにコールバックが走る。
@@ -42,7 +52,7 @@ function App() {
       // }
     });
     return () => unsub();
-  },[db]);
+  },[authed]);
 
   
   

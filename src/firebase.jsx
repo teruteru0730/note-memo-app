@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app'
 import { getFirestore } from 'firebase/firestore'
-import { getAnalytics } from 'firebase/analytics';
+import { getAuth, signInAnonymously } from 'firebase/auth';           // ← ここ！
+import { getAnalytics, isSupported } from 'firebase/analytics'; 
 
 
 
@@ -21,8 +22,17 @@ const app = initializeApp(firebaseConfig);
 
 //firestoreを使えるように
 const db = getFirestore(app);
-
-
 const analytics = getAnalytics(app);
 
-export { db };
+//匿名ログイン
+const auth = getAuth(app);
+signInAnonymously(auth)
+ .then(() => console.log("Signed in anonymously"))
+ .catch((err) => console.error("Auth error:",err));
+
+isSupported()
+  .then((ok) => { if (ok) getAnalytics(app); })
+  .catch(() => {});
+
+
+export { db, auth };
